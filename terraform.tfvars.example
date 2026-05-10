@@ -1,0 +1,27 @@
+# ---------------------------------------------------------------------------
+# Example variable values — copy to terraform.tfvars and fill in
+# ---------------------------------------------------------------------------
+
+organization_name = "hotcoffey-org"
+primary_region    = "us-east-1"
+allowed_regions   = ["us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+
+# Organizational Units
+core_ou_name     = "Core"
+workload_ou_name = "Workload"
+sandbox_ou_name  = "Sandbox"
+
+# Account emails — MUST be unique, not already associated with an AWS account
+logging_account_email  = "aws-logging+YOUR_DOMAIN@YOUR_DOMAIN.com"
+security_account_email = "aws-security+YOUR_DOMAIN@YOUR_DOMAIN.com"
+network_account_email  = "aws-network+YOUR_DOMAIN@YOUR_DOMAIN.com"
+dev_account_email      = "aws-dev+YOUR_DOMAIN@YOUR_DOMAIN.com"
+staging_account_email  = "aws-staging+YOUR_DOMAIN@YOUR_DOMAIN.com"
+prod_account_email     = "aws-prod+YOUR_DOMAIN@YOUR_DOMAIN.com"
+
+# Networking
+vpc_cidr           = "10.0.0.0/16"
+transit_gateway_id = ""  # Leave empty to create a new TGW, or provide an existing ID
+
+# Logging
+log_retention_days = 365

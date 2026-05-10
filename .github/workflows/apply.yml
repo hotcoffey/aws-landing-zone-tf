@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Terraform Apply — runs on push to main after PR approval
+# Uses OIDC authentication (no long-lived AWS access keys)
+# ---------------------------------------------------------------------------
+
+name: Terraform Apply
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  TF_VERSION: "1.7.0"
+  AWS_REGION: "us-east-1"
+
+jobs:
+  terraform-apply:
+    runs-on: ubuntu-latest
+    environment: production   # Requires approval in GitHub Environments
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-actions-terraform
+          role-session-name: github-actions-apply
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform Init
+        run: terraform init -backend-config="key=landing-zone/terraform.tfstate"
+
+      - name: Terraform Plan
+        id: plan
+        run: terraform plan -no-color -input=false -out=tfplan
+
+      - name: Terraform Apply
+        if: steps.plan.outcome == 'success'
+        run: terraform apply -auto-approve -input=false tfplan
+
+      - name: Notify on Failure
+        if: failure()
+        run: |
+          echo "::error::Terraform apply failed. Check the logs for details."
+          # Add Slack/Discord notification webhook here if desired
